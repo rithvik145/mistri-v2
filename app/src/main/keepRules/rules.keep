@@ -10,3 +10,8 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# Keep Kotlin's own classes whole. Repackaging them in the release build caused
+# IllegalAccessError at launch (kotlin.collections classes became inaccessible).
+-keep class kotlin.** { *; }
+-keep interface kotlin.** { *; }
+-dontwarn kotlin.**
