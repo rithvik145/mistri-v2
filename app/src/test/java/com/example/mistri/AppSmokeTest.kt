@@ -84,4 +84,47 @@ class AppSmokeTest {
         app.onNodeWithText("Remove nameplate").performScrollTo().performClick()
         assertEquals(null, Engine.machines.selected.nameplate)
     }
+
+    @Test fun healthCheckWalksToTheMountCheck() {
+        app.onNodeWithText("Machine health check").performScrollTo().performClick()
+        app.onNodeWithText("1. Which machine is it?").assertExists()
+        app.onNodeWithText("Water pump").performScrollTo().performClick()
+        app.onNodeWithText("Next").performScrollTo().performClick()
+        assertEquals(MachineType.WATER_PUMP, Engine.machines.selected.type)
+        app.onNodeWithText("2. Put the phone on the machine").assertExists()
+        app.onNodeWithText("Skip this check").performScrollTo().performClick()
+        app.onNodeWithText("3. Record the vibration").assertExists()
+        app.onNodeWithText("Start recording").performScrollTo().assertExists()
+        app.onNodeWithText("Back").performScrollTo().performClick()
+        app.onNodeWithText("Check my machine").assertExists()
+    }
+
+    @Test fun savedCheckOpensWithItsResult() {
+        app.runOnUiThread {
+            val r = HealthResult(Health.CRITICAL, 30, Defect.IMBALANCE, 0.7f, DefectSource.RULES, 2.2f, 9f, 20f, 20f, 198f, 20f, Reference.OWN_BASELINE, 0.4f, FloatArray(256) { 1e-3f }, FloatArray(256) { 1e-4f })
+            Engine.addCheck(newCheck(Engine.machines.selected, "My machine", MachineType.FAN, null, r))
+        }
+        app.onNodeWithText("Health checks (1)").performScrollTo().performClick()
+        app.onNodeWithText("Critical · 30 / 100").performClick()
+        app.onNodeWithText("Possible problem: Imbalance").assertExists()
+        app.onNodeWithText("This phone sampled at 198 Hz, so it can see vibration only up to 99 Hz.").performScrollTo().assertExists()
+        app.onNodeWithText("Get help").performScrollTo().performClick()
+        app.onNodeWithText("For: Imbalance").assertExists()
+    }
+
+    @Test fun addAMechanicToMyList() {
+        app.onNodeWithText("Get help · Mechanics / Spare parts").performScrollTo().performClick()
+        app.onNodeWithText("My list").performClick()
+        app.onNodeWithText("+ Add to my list").performScrollTo().performClick()
+        app.onNodeWithText("Name").performTextInput("Ravi Motors")
+        app.onNodeWithText("Phone").performTextInput("9840000000")
+        app.onNodeWithText("Save").performScrollTo().performClick()
+        app.onNodeWithText("Ravi Motors").assertExists()
+        assertEquals("9840000000", Engine.contacts.single().phone)
+        app.onNodeWithText("☆").performClick()
+        assertEquals(true, Engine.contacts.single().favourite)
+        // A favourite mechanic shows on the Mechanics tab too, without any search.
+        app.onNodeWithText("Mechanics").performClick()
+        app.onNodeWithText("Ravi Motors").assertExists()
+    }
 }

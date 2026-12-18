@@ -69,6 +69,16 @@ fun analyzeSound(samples: FloatArray, sampleRate: Int = SOUND_RATE): Analysis {
     return Analysis(rms, peak * hzPerBin, power, hzPerBin, features)
 }
 
+/** How far the vibration must move (in the detector's units, alert at 4) for a sound change to count as the machine. */
+const val AGREE_SCORE = 2f
+
+/**
+ * The PDF's noise rejection: a sound change counts only if the accelerometer also feels something, either a
+ * vibration change of at least half the alert level or the detector already checking or alerting.
+ */
+fun soundIsMachine(vibrationScore: Float, vibrationStatus: Status) =
+    vibrationStatus == Status.CHECKING || vibrationStatus == Status.ALERT || vibrationScore >= AGREE_SCORE
+
 /** A detector tuned for sound: rooms are noisier than a machine's body, so it needs a bigger change. */
 fun soundDetector() = Detector(threshold = 5f, windowsToFlip = 3, minWindows = 6)
 
@@ -79,7 +89,9 @@ fun hasMicPermission(context: Context) =
  * Listens to the microphone on its own thread and hands one [Analysis] per second to [onWindow] on the main thread.
  * Nothing is recorded to a file and nothing leaves the phone: each second of sound is reduced to numbers and dropped.
  */
-class Ear(private val onWindow: (Analysis) -> Unit) {
+class Ear(private val onWindow: (Analysis, FloatArray?) -> Unit) {
+    /** Set to also run the pretrained sound model on each window (on the microphone thread). */
+    @Volatile var embed: ((FloatArray) -> FloatArray?)? = null
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var generation = 0
     private var thread: Thread? = null
@@ -121,7 +133,8 @@ class Ear(private val onWindow: (Analysis) -> Unit) {
                     if (got < shorts.size) break
                     val samples = FloatArray(shorts.size) { shorts[it] / 32768f }
                     val analysis = analyzeSound(samples)
-                    main.post { if (generation == mine) onWindow(analysis) }
+                    val embedding = embed?.let { f -> runCatching { f(samples) }.getOrNull() }
+                    main.post { if (generation == mine) onWindow(analysis, embedding) }
                 }
             } catch (e: Exception) {
                 Log.w("MistriEar", "microphone stopped", e)

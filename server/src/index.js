@@ -27,6 +27,7 @@ export class DailyCounter extends DurableObject {
 const FAULTS = {
   IMBALANCE: "out of balance (the extra vibration sits at the running speed)",
   LOOSENESS: "something loose (vibration grew at multiples of the running speed or across many frequencies)",
+  MISALIGNMENT: "shafts out of line (vibration grew at twice the running speed)",
 };
 
 // Only numbers and a few known words from the app reach the prompt, never free text.

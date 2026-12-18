@@ -36,6 +36,11 @@ fun noteText(lang: Lang, note: Note): String = when (note) {
     }
     Note.NoNotifications -> backgroundWords(lang).noNotifications
     Note.MicDenied -> soundWords(lang).denied
+    Note.AmbientSound -> when (lang) {
+        Lang.ENGLISH -> "A new sound was heard, but the machine does not feel different, so it was treated as background noise."
+        Lang.HINDI -> "एक नई आवाज़ सुनाई दी, पर मशीन का कंपन नहीं बदला, इसलिए इसे बाहर का शोर माना।"
+        Lang.TAMIL -> "புது சத்தம் கேட்டது, ஆனா மெஷின் அதிர்வு மாறல, அதனால வெளி சத்தம்னு எடுத்துக்கிட்டேன்."
+    }
     Note.PhotoFailed -> when (lang) {
         Lang.ENGLISH -> "Could not open that photo."
         Lang.HINDI -> "यह फ़ोटो नहीं खुल पाई।"

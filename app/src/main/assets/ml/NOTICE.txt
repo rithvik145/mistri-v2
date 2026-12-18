@@ -1,0 +1,9 @@
+mobilenet_v1_1.0_224_quant.tflite, labels_mobilenet_quant_v1_224.txt
+  MobileNet v1 (quantised), from TensorFlow's hosted TFLite models. Apache License 2.0.
+  https://storage.googleapis.com/download.tensorflow.org/models/tflite/mobilenet_v1_1.0_224_quant_and_labels.zip
+
+yamnet.tflite
+  YAMNet audio classifier (AudioSet), from TensorFlow's hosted TFLite models. Apache License 2.0.
+  https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/audio_classification/android/lite-model_yamnet_classification_tflite_1.tflite
+
+defect_model.json, baselines.json (not present yet) are written by tools/train_defects.py from a labelled dataset.

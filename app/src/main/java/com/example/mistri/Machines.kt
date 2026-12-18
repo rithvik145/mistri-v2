@@ -12,8 +12,16 @@ data class Machine(
     val learned: Learned? = null,
     /** How the machine sounds when healthy, if it was learned with the microphone on. */
     val sound: Learned? = null,
+    /** How the machine sounds to the pretrained sound model when healthy. Learned with [sound]. */
+    val soundEmbedding: EmbeddingBaseline? = null,
     /** What the motor's nameplate says, if it was read. */
     val nameplate: Nameplate? = null,
+    /** What kind of machine it is, from the photo check or picked by hand. */
+    val type: MachineType? = null,
+    /** Daily averages since the baseline was learned, for spotting slow wear. */
+    val drift: List<DayPoint> = emptyList(),
+    /** Problems the owner has named, so Mistri can recognise them next time. */
+    val taught: List<TaughtFault> = emptyList(),
 )
 
 /** All machines and which one is being watched. */
@@ -73,7 +81,11 @@ fun machinesToJson(machines: Machines): String = JSONObject()
                 put("name", m.name)
                 m.learned?.let { put("learned", learnedToJson(it)) }
                 m.sound?.let { put("sound", learnedToJson(it)) }
+                m.soundEmbedding?.let { put("soundEmbedding", embeddingToJson(it)) }
                 m.nameplate?.let { put("nameplate", nameplateToJson(it)) }
+                m.type?.let { put("type", it.name) }
+                if (m.drift.isNotEmpty()) put("drift", driftToJson(m.drift))
+                if (m.taught.isNotEmpty()) put("taught", taughtToJson(m.taught))
             })
         }
     })
@@ -89,7 +101,11 @@ fun machinesFromJson(text: String): Machines? {
             name = o.optString("name"),
             learned = o.optJSONObject("learned")?.let(::learnedFromJson),
             sound = o.optJSONObject("sound")?.let(::learnedFromJson),
+            soundEmbedding = embeddingFromJson(o.optJSONObject("soundEmbedding")),
             nameplate = o.optJSONObject("nameplate")?.let(::nameplateFromJson),
+            type = MachineType.entries.firstOrNull { it.name == o.optString("type") },
+            drift = driftFromJson(o.optJSONArray("drift")),
+            taught = taughtFromJson(o.optJSONArray("taught")),
         )
     }
     if (list.isEmpty()) return null

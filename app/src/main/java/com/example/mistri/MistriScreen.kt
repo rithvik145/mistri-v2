@@ -166,6 +166,14 @@ fun MistriScreen(
     soundScore: Float? = null,
     needsSoundLearning: Boolean = false,
     onMic: (Boolean) -> Unit = {},
+    drift: Drift? = null,
+    taughtMatch: String? = null,
+    canTeach: Boolean = false,
+    onTeach: (String) -> Unit = {},
+    onCheck: () -> Unit = {},
+    checkCount: Int = 0,
+    onChecks: () -> Unit = {},
+    onHelp: () -> Unit = {},
 ) {
     val w = words(lang)
     val (title, message) = w.status(status)
@@ -207,6 +215,16 @@ fun MistriScreen(
             if (status == Status.ALERT && (fault != null || soundAlert)) {
                 Text(if (soundAlert) soundWords(lang).alertLine else faultText(lang, fault!!), color = Color(0xFFFCA5A5), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             }
+            if (status == Status.ALERT && taughtMatch != null) {
+                Text(teachWords(lang).looksLike(taughtMatch), color = Yellow, fontSize = 16.sp, textAlign = TextAlign.Center)
+            }
+        }
+        if (drift != null && drift.worsening && status != Status.LEARNING) {
+            Text(
+                driftText(lang, drift),
+                color = Color(0xFFFDE68A), fontSize = 15.sp, lineHeight = 21.sp,
+                modifier = Modifier.fillMaxWidth().background(Color(0xFF3B2F0B), RoundedCornerShape(16.dp)).padding(14.dp),
+            )
         }
         if (note.isNotEmpty()) Text(note, color = Color(0xFFFCA5A5), textAlign = TextAlign.Center)
 
@@ -237,6 +255,8 @@ fun MistriScreen(
             }
             Status.ALERT -> {
                 BigButton(w.show, Color(0xFFEF4444), Color.White, onShow)
+                BigButton(checkWords(lang).getHelp, Surface, Color.White, onHelp)
+                if (canTeach) TeachBox(lang, onTeach)
                 BigButton(w.learnAgain, Surface, Color.White, onLearn)
             }
             Status.MOVED -> {
@@ -249,6 +269,8 @@ fun MistriScreen(
             }
         }
 
+        if (status != Status.LEARNING) BigButton(checkWords(lang).title, Color(0xFF1E3A5F), Color.White, onCheck)
+
         BackgroundSwitch(lang, backgroundOn, watch, onBackground)
         val sw = soundWords(lang)
         SettingSwitch(sw.toggle, if (micOn && needsSoundLearning) sw.learnAgain else sw.explain, micOn, micOn && needsSoundLearning, onMic)
@@ -259,6 +281,24 @@ fun MistriScreen(
             modifier = Modifier
                 .clip(CircleShape)
                 .clickable(onClick = onHistory)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+        Text(
+            checkWords(lang).historyTitle + if (checkCount > 0) " ($checkCount)" else "",
+            color = Muted,
+            fontSize = 14.sp,
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onChecks)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+        Text(
+            helpWords(lang).title + " · " + helpWords(lang).tabs(HelpTab.MECHANIC) + " / " + helpWords(lang).tabs(HelpTab.PARTS),
+            color = Muted,
+            fontSize = 14.sp,
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onHelp)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         )
         Text(
@@ -464,5 +504,34 @@ private fun SettingSwitch(title: String, explain: String, on: Boolean, warn: Boo
             fontSize = 13.sp,
             lineHeight = 19.sp,
         )
+    }
+}
+
+/** "Name this problem": a button that opens a one-line box for the owner's own name for the current alert. */
+@Composable
+private fun TeachBox(lang: Lang, onTeach: (String) -> Unit) {
+    val t = teachWords(lang)
+    var open by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    if (!open) {
+        BigButton(t.button, Surface, Color.White) { open = true }
+        return
+    }
+    Column(
+        Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(20.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(t.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        androidx.compose.material3.OutlinedTextField(
+            name, { name = it.take(40) }, placeholder = { Text(t.hint) }, singleLine = true,
+            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = Yellow, unfocusedBorderColor = Muted, cursorColor = Yellow,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f)) { BigButton(t.save, Yellow, Color.Black) { if (name.isNotBlank()) { onTeach(name); open = false; name = "" } } }
+            Box(Modifier.weight(1f)) { BigButton(t.cancel, Surface, Color.White) { open = false } }
+        }
     }
 }

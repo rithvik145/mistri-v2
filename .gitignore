@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Untouched copies of the inputs, and build outputs: kept out of git (large binaries).
+/original/
+/upgraded/*.apk
+
+__pycache__/

@@ -64,4 +64,10 @@ class SoundTest {
         for (lang in Lang.entries) assertTrue(spoken(lang, Event.SOUND).isNotBlank())
         assertTrue(Event.SOUND in ALERT_EVENTS)
     }
+
+    @Test fun aSoundTheMachineDoesNotFeelIsBackgroundNoise() {
+        assertTrue(!soundIsMachine(0.5f, Status.NORMAL))
+        assertTrue(soundIsMachine(2.5f, Status.NORMAL))
+        assertTrue(soundIsMachine(0.5f, Status.CHECKING))
+    }
 }

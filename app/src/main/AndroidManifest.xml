@@ -5,7 +5,7 @@
     <!-- Android 12+ caps motion sensors at 200 Hz without this. -->
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
 
-    <!-- Only used for the optional photo diagnosis. Detection works offline. -->
+    <!-- Only used for the optional photo diagnosis and the nearby-help search. Detection works offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Background monitoring, which the PDF plans: a foreground service with a notification. The wake lock is held
@@ -17,6 +17,16 @@
 
     <!-- Optional microphone detection, which the PDF plans. Only while the app is open; sound is never saved or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Only for "Get help": finding nearby mechanics and parts dealers. Asked when the owner presses
+         "Find near me", never at start-up. The location is used for that one search and not saved. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- None of these are required: the app works without a gyroscope, camera or location. -->
+    <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
 
     <queries>
         <intent>

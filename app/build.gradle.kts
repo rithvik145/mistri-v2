@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.mistri"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     // On-device text recognition for reading motor nameplates. The Latin model is bundled, so no download is needed.
     implementation(libs.mlkit.text.recognition)
+    // On-device image and sound models (machine type from a photo, sound embeddings), run with LiteRT (TensorFlow Lite).
+    implementation(libs.litert)
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303")
     testImplementation("org.robolectric:robolectric:4.18.1")

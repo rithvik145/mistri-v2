@@ -61,4 +61,32 @@ class FaultsTest {
         val body = JSONObject(requestBody(null, "x", Lang.ENGLISH, Readings(2f, 20f, 20f, 6f, Fault.IMBALANCE)))
         assertEquals("IMBALANCE", body.getJSONObject("readings").getString("fault"))
     }
+
+    @Test fun growingSecondHarmonicIsMisalignment() {
+        val live = window(20f to 1f, 40f to 0.8f, 60f to 0.05f)
+        assertEquals(Fault.MISALIGNMENT, classify(healthy, live, strength(live)))
+    }
+
+    @Test fun misalignmentIsFoundEvenWhenTheLivePeakMovesToTwiceTheSpeed() {
+        // The 2x line is now the loudest, so the live peak is at 40 Hz; the healthy peak tells the real speed.
+        val live = window(20f to 1f, 40f to 1.6f, 60f to 0.05f)
+        assertEquals(40f, live.peakHz, 2f)
+        assertEquals(Fault.MISALIGNMENT, classify(healthy, live, strength(live)))
+    }
+
+    @Test fun nameplateSpeedIsUsedForTheRunningFrequency() {
+        // A louder 33 Hz tone (say, blade pass) hides the 25 Hz running speed from the peak finder.
+        val machine = window(25f to 0.3f, 33f to 1f)
+        val live = window(25f to 0.95f, 33f to 1f)
+        assertEquals(33f, live.peakHz, 1f)
+        val strength = live.rms / machine.rms
+        assertTrue(classify(machine, live, strength) != Fault.IMBALANCE)
+        assertEquals(Fault.IMBALANCE, classify(machine, live, strength, runningHz = 1500 / 60f))
+    }
+
+    @Test fun ruleConfidenceStaysBetweenHalfAndAlmostSure() {
+        val live = window(20f to 3f, 40f to 0.1f, 60f to 0.05f)
+        val c = ruleConfidence(healthy, live, Fault.IMBALANCE)
+        assertTrue(c in 0.5f..0.95f)
+    }
 }
