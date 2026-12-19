@@ -19,3 +19,4 @@ local.properties
 /upgraded/*.apk
 
 __pycache__/
+/upgraded/*.mp4
